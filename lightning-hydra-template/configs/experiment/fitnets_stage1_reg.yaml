@@ -1,0 +1,40 @@
+# @package _global_
+# FitNets Stage 1 (hint) with regressor — student [88,88,44,44,44], guided_dim=88 → hint_dim=32
+
+defaults:
+  - override /data: jetid
+  - override /model: fitnets
+  - override /callbacks: default
+  - override /trainer: default
+
+tags: ["fitnets", "hint", "regressor"]
+task_name: fitnets_hint_reg
+seed: 42
+
+hydra:
+  run:
+    dir: ${paths.log_dir}runs/${task_name}/seed_${seed}
+
+trainer:
+  max_epochs: 200
+  accelerator: gpu
+  devices: 1
+
+model:
+  stage: hint
+  teacher_ckpt: ${paths.log_dir}runs/deepsets_train/seed_42/checkpoints/last.ckpt
+  student_ckpt: null
+  student:
+    layers: [88, 88, 44, 44, 44]
+
+callbacks:
+  model_checkpoint:
+    monitor: val/loss
+    mode: min
+  early_stopping:
+    monitor: val/loss
+    mode: min
+    patience: 100
+
+data:
+  batch_size: 1024

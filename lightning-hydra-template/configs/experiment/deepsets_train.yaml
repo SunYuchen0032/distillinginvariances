@@ -1,0 +1,27 @@
+# @package _global_
+
+defaults:
+  - override /data: jetid
+  - override /model: deepsets
+  - override /callbacks: default
+  - override /trainer: default
+
+tags: ["deepsets", "teacher"]
+task_name: deepsets_train
+seed: 42
+
+hydra:
+  run:
+    dir: ${paths.log_dir}runs/${task_name}/seed_${seed}
+
+trainer:
+  max_epochs: 300
+  accelerator: gpu
+  devices: 1
+
+model:
+  optimizer:
+    lr: 0.001
+
+data:
+  batch_size: 1024

@@ -1,0 +1,4 @@
+cooldown:
+  _target_: src.utils.cooldown_callback.CooldownCallback
+  train_sleep: 1.5
+  val_sleep: 0.5

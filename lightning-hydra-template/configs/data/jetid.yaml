@@ -1,0 +1,9 @@
+_target_: src.data.jetid_datamodule.JetIDDataModule
+
+data_dir: ${paths.data_dir}jetid/
+nconst: 16
+feats: ptetaphi
+norm: robust
+batch_size: 1024
+num_workers: 0
+pin_memory: True

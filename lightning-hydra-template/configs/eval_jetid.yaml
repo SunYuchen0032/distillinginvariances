@@ -1,0 +1,46 @@
+# @package _global_
+
+defaults:
+  - _self_
+  - data: jetid
+  - paths: default
+  - hydra: default
+
+task_name: eval_jetid
+
+teacher_ckpt: ${paths.log_dir}runs/deepsets_train/seed_42/checkpoints/last.ckpt
+baseline_ckpt: ${paths.log_dir}runs/mlp_train/seed_42/checkpoints/last.ckpt
+student_ckpt: ${paths.log_dir}runs/fitnets_kd/seed_42/checkpoints/last.ckpt
+student_beta: 0.5
+student_beta_ckpt: ${paths.log_dir}runs/fitnets_kd_beta${student_beta}/seed_42/checkpoints/last.ckpt
+
+teacher_net:
+  _target_: src.models.components.deepsets.DeepSetsInvariant
+  input_dim: 3
+  phi_layers: [32, 32, 32]
+  rho_layers: [32]
+  activ: relu
+  aggreg: mean
+  dropout: 0.0
+  output_dim: 5
+
+baseline_net:
+  _target_: src.models.components.mlp.MLPBasic
+  input_dim: 48
+  layers: [88, 88, 44, 44, 44]
+  output_dim: 5
+  activ: relu
+
+student_net:
+  _target_: src.models.components.mlp.MLPBasic
+  input_dim: 48
+  layers: [88, 32, 44, 44, 44]
+  output_dim: 5
+  activ: relu
+
+student_beta_net:
+  _target_: src.models.components.mlp.MLPBasic
+  input_dim: 48
+  layers: [88, 88, 44, 44, 44]
+  output_dim: 5
+  activ: relu

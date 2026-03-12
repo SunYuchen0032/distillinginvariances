@@ -1,0 +1,44 @@
+# @package _global_
+# FitNets Stage 2 (KD + hint) with beta — student [88,88,44,44,44] + regressor
+# Loss: (1-beta)*[T^2*KL + alpha*CE] + beta*scale*MSE(guided, hint)
+
+defaults:
+  - override /data: jetid
+  - override /model: fitnets
+  - override /callbacks: default
+  - override /trainer: default
+
+tags: ["fitnets", "kd", "beta"]
+task_name: fitnets_kd_beta${model.beta}
+seed: 42
+
+hydra:
+  run:
+    dir: ${paths.log_dir}runs/${task_name}/seed_${seed}
+
+trainer:
+  max_epochs: 300
+  accelerator: gpu
+  devices: 1
+
+model:
+  stage: kd
+  teacher_ckpt: ${paths.log_dir}runs/deepsets_train/seed_42/checkpoints/last.ckpt
+  student_ckpt: ${paths.log_dir}runs/fitnets_hint_reg/seed_42/checkpoints/last.ckpt
+  temperature: 16
+  alpha: 0.0
+  beta: 0.5
+  student:
+    layers: [88, 88, 44, 44, 44]
+
+callbacks:
+  model_checkpoint:
+    monitor: val/acc
+    mode: max
+  early_stopping:
+    monitor: val/acc
+    mode: max
+    patience: 100
+
+data:
+  batch_size: 1024

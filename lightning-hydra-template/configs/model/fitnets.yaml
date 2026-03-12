@@ -1,0 +1,40 @@
+_target_: src.models.fitnets_module.FitNetsModule
+
+stage: hint
+teacher_ckpt: ???
+student_ckpt: null
+temperature: 16
+alpha: 0.0
+beta: 0.0
+
+optimizer:
+  _target_: torch.optim.Adam
+  _partial_: true
+  lr: 0.001
+  weight_decay: 0.0
+
+scheduler:
+  _target_: torch.optim.lr_scheduler.ReduceLROnPlateau
+  _partial_: true
+  mode: min
+  factor: 0.1
+  patience: 50
+
+teacher:
+  _target_: src.models.components.deepsets.DeepSetsInvariant
+  input_dim: 3
+  phi_layers: [32, 32, 32]
+  rho_layers: [32]
+  activ: relu
+  aggreg: mean
+  dropout: 0.0
+  output_dim: 5
+
+student:
+  _target_: src.models.components.mlp.MLPBasic
+  input_dim: 48
+  layers: [88, 32, 44, 44, 44]
+  output_dim: 5
+  activ: relu
+
+compile: false
